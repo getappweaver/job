@@ -19,6 +19,7 @@ import { adaptListCommand } from './commands/list/adapter';
 import { adaptLogsCommand } from './commands/logs/adapter';
 import { adaptReviseCommand } from './commands/revise/adapter';
 import { adaptRunCommand } from './commands/run/adapter';
+import { adaptSettingsCommand } from './commands/settings/adapter';
 import { adaptShowCommand } from './commands/show/adapter';
 import { adaptUpdateCommand } from './commands/update/adapter';
 import { getJobCommandDefinition } from './help';
@@ -27,6 +28,7 @@ import type { JobCommandAdapterParams } from './types';
 type JobSubcommand =
   | 'help'
   | 'ai'
+  | 'settings'
   | 'drafts'
   | 'confirm'
   | 'revise'
@@ -55,6 +57,7 @@ const normalizedDefinitions = new Map<
 const subcommandAdapters: Record<JobSubcommand, JobCommandAdapter> = {
   help: adaptHelpCommand,
   ai: adaptAiCommand,
+  settings: adaptSettingsCommand,
   drafts: adaptDraftsCommand,
   confirm: adaptConfirmCommand,
   revise: adaptReviseCommand,
@@ -115,6 +118,7 @@ function isJobSubcommand(value: string): value is JobSubcommand {
   return (
     value === 'help' ||
     value === 'ai' ||
+    value === 'settings' ||
     value === 'drafts' ||
     value === 'confirm' ||
     value === 'revise' ||
@@ -144,7 +148,10 @@ export async function handleJob(params: {
   const normalizedArgs = params.args.length === 0 ? ['help'] : params.args;
   const subcommand = normalizedArgs[0]?.toLowerCase();
 
-  if (!subcommand || !isJobSubcommand(subcommand)) {
+  if (
+    !subcommand ||
+    (subcommand !== 'config' && !isJobSubcommand(subcommand))
+  ) {
     return `Unknown command: ${params.prefix}${params.alias} ${subcommand ?? 'unknown'}`;
   }
 
@@ -180,6 +187,7 @@ export async function handleJob(params: {
       command,
       db: params.db,
       source: params.source,
+      jsonPayload: params.jsonPayload,
       ctx: params.ctx,
       identity: params.identity,
     });

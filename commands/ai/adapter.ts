@@ -27,6 +27,7 @@ export async function adaptAiCommand(
     ctx: params.ctx,
     identity: params.identity,
     promptTokens,
+    options: params.parsed.options,
   });
 
   return text;

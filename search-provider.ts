@@ -8,6 +8,7 @@ import type { WebNodeRoot } from '@src/web/ui-schema';
 
 import { renderListWeb } from './commands/list/renderers/web';
 import { getJob, listJobs } from './db';
+import { getJobAiSettings } from './settings';
 
 type ProviderProps = {
   getDb: () => Database;
@@ -175,6 +176,9 @@ export function jobSearchProviders({
               prefix: '/',
               jobs,
               focusedJobId: job.id,
+              aiSettings: getJobAiSettings(db),
+              agentDefaults: null,
+              effectiveModel: null,
             }),
           };
         },

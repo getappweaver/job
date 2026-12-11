@@ -50,6 +50,7 @@ export async function handleReviseCommand(
     input = await generateCreateWithParams({
       systemPrompt: buildRevisePrompt(entry, corrections),
       agent: ctx.agent,
+      db,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

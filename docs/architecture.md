@@ -5,7 +5,8 @@ Job plugin for AppWeaver: scheduled job management with cron/one-time execution,
 
 ## Files
 - `.gitignore` - Ignores *.sqlite* files in plugin directory
-- `adapter.ts` - Main router: parses args, dispatches to subcommand adapters (list, run, ai, etc.), renders CLI output
+- `adapter.ts` - Main router: parses args, dispatches to subcommand adapters (list, run, ai, settings, etc.), renders CLI output
+- `agent.ts` - Runs Job AI draft/revise prompts using saved `job_settings` (model source, model, context/instructions toggles)
 - `ai.ts` - Re-exports AI tools, schemas, prompts, and openDb for external/CLI access
 - `command-context.ts` - Shared BaseProps type for all command handlers (prefix, alias, db, ctx, identity)
 - `definition.ts` - CommandDefinition factory combining the plugin's subcommand definitions (ai, drafts, list, run, enable, etc.).
@@ -18,6 +19,7 @@ Job plugin for AppWeaver: scheduled job management with cron/one-time execution,
 - `README.md` - User docs: command table, draft flow, engine behavior, data model
 - `reply-tone.ts` - Maps command output text to reply tone: info/success/error
 - `runner.ts` - Job executor: resolves inherited or pinned workspace/source/model, runs with a fresh session by default, reuses sticky sessions only on the same workspace/source, and stores results in job_runs
+- `settings.ts` - SQLite key/value persistence (`job_settings`) for Job AI backend, model source, model, user instructions, and context inclusion toggles
 
 ## Notes
 - Uses separate SQLite at `plugins/job/db.sqlite`, not the core database.

@@ -23,6 +23,7 @@ CLI command implementations for job management plugin. Each subdirectory is a se
 - `list/` - Lists all jobs as markdown table with schedule info
 - `revise/` - Revises create draft via AI with correction instructions
 - `run/` - Executes job immediately by ID
+- `settings/` - Shows and updates Job AI backend, model source, model, and user instructions
 - `show/` - Displays single job details by ID
 
 ## Local modules

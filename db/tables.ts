@@ -6,6 +6,18 @@ import type { Database } from 'bun:sqlite';
 
 export function createJobTables(db: Database): void {
   db.run(`
+    CREATE TABLE IF NOT EXISTS job_settings (
+      key   TEXT PRIMARY KEY,
+      value TEXT
+    )
+  `);
+
+  db.run(`
+    INSERT INTO job_settings (key, value) VALUES ('ai_model_source', 'core')
+    ON CONFLICT(key) DO UPDATE SET value = 'core' WHERE value IS NULL OR trim(value) = ''
+  `);
+
+  db.run(`
     CREATE TABLE IF NOT EXISTS jobs (
       id                 INTEGER PRIMARY KEY,
       name               TEXT    NOT NULL,

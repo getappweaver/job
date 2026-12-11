@@ -9,6 +9,7 @@ import type { MessageSource } from '@src/messaging';
 
 import type { JobCommandContext } from '../../command-context';
 import { createDraftSessionId, storeDraft } from '../../drafts';
+import { getJobAiSettings, saveJobAiSettings } from '../../settings';
 import type { JobDraftInput } from '../../types';
 
 import { generateCreateWithParams } from './generate';
@@ -17,6 +18,7 @@ import { runDraftSessionInteractive } from './session';
 
 export type HandleJobAiProps = {
   args: string[];
+  options: Record<string, unknown>;
   prefix: string;
   source: MessageSource;
   identity: PluginIdentity;
@@ -26,6 +28,7 @@ export type HandleJobAiProps = {
 
 export async function handleJobAi({
   args,
+  options,
   prefix,
   source,
   identity,
@@ -39,6 +42,18 @@ export async function handleJobAi({
     return `Usage: ${prefix}${alias} ai <natural language request>\nExample: ${prefix}${alias} ai send me a morning brief every day at 8am`;
   }
 
+  if (options.save_selections === true) {
+    const currentSettings = getJobAiSettings(pluginDb);
+
+    saveJobAiSettings(pluginDb, {
+      ...currentSettings,
+      includeUserInstructions: options.include_user_instructions === true,
+      runtimeContext: options.runtime_context === true,
+      workspaceInstructions: options.workspace_instructions === true,
+      agentsInstructions: options.agents_instructions === true,
+    });
+  }
+
   const systemPrompt = buildJobCreateSystemPrompt(userPrompt);
 
   let draftInput: JobDraftInput;
@@ -47,6 +62,7 @@ export async function handleJobAi({
     draftInput = await generateCreateWithParams({
       systemPrompt,
       agent: ctx.agent,
+      db: pluginDb,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

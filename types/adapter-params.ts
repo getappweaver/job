@@ -14,6 +14,7 @@ export type JobCommandAdapterParams = {
   command: ReturnType<typeof getJobCommandDefinition>;
   db: Database;
   source: MessageSource;
+  jsonPayload: unknown;
   ctx: JobCommandContext;
   identity: PluginIdentity;
 };

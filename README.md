@@ -17,6 +17,7 @@ Scheduled job management: cron and one-time jobs, drafts, and AI-assisted creati
 | Command | Description |
 |--------|-------------|
 | `/jobs ai <prompt>` | Ask AI to create a job draft from natural language |
+| `/jobs settings` | Show or update Job AI backend, model source, model, and user instructions |
 | `/jobs drafts` | List pending job drafts |
 | `/jobs confirm <draft_id>` | Create a job from a draft |
 | `/jobs revise <draft_id> <corrections>` | Ask AI to revise a draft |
@@ -66,7 +67,7 @@ Creation and mutation (confirm, revise, discard, enable, disable, delete) are do
 ## Plugin data
 
 - **Database:** The plugin uses its own SQLite DB at `plugins/jobs/db.sqlite`.
-- **Tables:** `jobs`, `job_runs`, `job_run_logs`, and `job_drafts` are stored in that DB, separate from core bot job state. Runs and logs are deleted automatically when their job is deleted.
+- **Tables:** `jobs`, `job_runs`, `job_run_logs`, `job_drafts`, and `job_settings` are stored in that DB, separate from core bot job state. Runs and logs are deleted automatically when their job is deleted.
 
 ## Architecture
 

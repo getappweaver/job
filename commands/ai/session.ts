@@ -118,6 +118,7 @@ async function reviseDraft(
     input = await generateCreateWithParams({
       systemPrompt: buildRevisePrompt(draft, corrections),
       agent: ctx.agent,
+      db,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

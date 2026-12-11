@@ -2,29 +2,30 @@
 // plugins/job/commands/ai/generate.ts — parse model JSON into JobDraftInput
 // ---------------------------------------------------------------------------
 
+import type { Database } from 'bun:sqlite';
+
 import { getOutputString } from '@src/backends/types';
 import type { PluginAgentService } from '@src/core/plugin';
 
+import { runJobAiAgent } from '../../agent';
 import type { JobDraftInput } from '../../types';
 import { JobDraftInputSchema, JobDraftPromptInputSchema } from '../../types';
 
 export type GenerateCreateWithParamsProps = {
   systemPrompt: string;
   agent: PluginAgentService;
+  db: Database;
 };
 
 export async function generateCreateWithParams({
   systemPrompt,
   agent,
+  db,
 }: GenerateCreateWithParamsProps): Promise<JobDraftInput> {
-  const result = await agent.run({
+  const result = await runJobAiAgent({
+    agent,
     prompt: systemPrompt,
-    sessionId: null,
-    workspaceTarget: null,
-    cwd: null,
-    onAgentStreamChunk: null,
-    abortSignal: null,
-    context: null,
+    db,
   });
 
   if (result.type === 'error') {

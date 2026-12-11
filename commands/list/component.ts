@@ -1,8 +1,31 @@
+import type { PluginAgentDefaults } from '@src/core/plugin';
 import type { WebAction, WebNode, WebNodeRoot } from '@src/web/ui-schema';
 import { row, stack, textBlock, textNode } from '@src/web/widgets';
 
 import { formatContextLine, formatNextRun } from '../../format';
+import type { JobAiSettings } from '../../settings';
 import type { Job } from '../../types';
+
+const jobListStylesheet = {
+  id: 'job-list-web',
+  cssText: `
+    .web-form.job-ai-prompt-form.web-form--stacked {
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+      padding: 0.65rem;
+      border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+      background: color-mix(in srgb, var(--color-surface-alt) 94%, var(--color-warning) 6%);
+    }
+
+    .web-text.job-panel-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+  `,
+} as const;
 
 function deleteJobAction(params: {
   command: string;
@@ -98,23 +121,165 @@ function listRefresh(command: string) {
   };
 }
 
-function buildListAiCommandForm(command: string): WebNode {
+function jobSettingsAction(command: string): WebAction {
+  return {
+    type: 'command',
+    command,
+    subcommand: 'settings',
+    arguments: {},
+    options: {},
+    surface: 'modal',
+    modalTitle: 'Job AI backend and model selection',
+    recordInTimeline: false,
+  };
+}
+
+function aiConfigurationAction(): WebAction {
+  return {
+    type: 'command',
+    command: 'skills',
+    subcommand: 'manager',
+    arguments: {},
+    options: {},
+    surface: 'modal',
+    modalTitle: 'AI Configuration',
+    recordInTimeline: false,
+  };
+}
+
+function linkButton(label: string, action: WebAction): WebNode {
+  return {
+    type: 'element',
+    tag: 'button',
+    props: {
+      label,
+      className: 'web-button--link',
+      action,
+    },
+    children: [],
+  };
+}
+
+type AiIncludeOptionProps = {
+  name: string;
+  checked: boolean;
+  linkLabel: string;
+  action: WebAction;
+  suffix: string | null;
+};
+
+function aiIncludeOption(props: AiIncludeOptionProps): WebNode {
+  return {
+    type: 'element',
+    tag: 'row',
+    props: { gap: 'xs', itemAlign: 'center' },
+    children: [
+      {
+        type: 'element',
+        tag: 'checkbox',
+        props: {
+          formFieldName: props.name,
+          checked: props.checked,
+          className: 'web-checkbox--retro',
+        },
+        children: [],
+      },
+      { type: 'text', value: 'Include' },
+      linkButton(props.linkLabel, props.action),
+      ...(props.suffix ? [{ type: 'text' as const, value: props.suffix }] : []),
+    ],
+  };
+}
+
+type BuildListAiCommandFormProps = {
+  command: string;
+  aiSettings: JobAiSettings | null;
+  agentDefaults: PluginAgentDefaults | null;
+  effectiveModel: string | null;
+};
+
+function buildListAiCommandForm({
+  command,
+  aiSettings,
+  agentDefaults,
+  effectiveModel,
+}: BuildListAiCommandFormProps): WebNode {
+  const settings =
+    aiSettings ??
+    ({
+      backend: null,
+      modelSource: 'core',
+      model: null,
+      runtimeContext: false,
+      workspaceInstructions: false,
+      agentsInstructions: false,
+      userInstructions: '',
+      includeUserInstructions: true,
+    } satisfies JobAiSettings);
+
+  const defaults =
+    agentDefaults ??
+    ({
+      backend: 'opencode',
+      provider: 'local',
+      modelSource: 'core',
+      model: null,
+      effectiveModel: 'opencode/big-pickle',
+      workspaceTarget: 'parent',
+    } satisfies PluginAgentDefaults);
+
+  const backend = settings.backend ?? defaults.backend;
+  const source = settings.modelSource || defaults.modelSource || 'core';
+  const model = effectiveModel ?? settings.model ?? defaults.effectiveModel;
+
   return {
     type: 'element',
     tag: 'form',
     props: {
-      className: 'web-form web-form--stacked web-form--ai-prompt',
+      className:
+        'web-form web-form--stacked web-form--ai-prompt job-ai-prompt-form',
+      formOptionFieldNames: [
+        'include_user_instructions',
+        'runtime_context',
+        'workspace_instructions',
+        'agents_instructions',
+      ],
       action: {
         type: 'command',
         command,
         subcommand: 'ai',
         arguments: { prompt: '' },
-        options: {},
+        options: { save_selections: true },
         recordInTimeline: true,
         refresh: listRefresh(command),
       },
     },
     children: [
+      {
+        type: 'element',
+        tag: 'text',
+        props: { className: 'job-panel-label' },
+        children: [{ type: 'text', value: 'Edit with AI' }],
+      },
+      {
+        type: 'element',
+        tag: 'row',
+        props: { gap: 'xs', itemAlign: 'center' },
+        children: [
+          {
+            type: 'text',
+            value: `Backend ${backend}, Source ${source}, Model ${model}`,
+          },
+          linkButton('Manage', jobSettingsAction(command)),
+        ],
+      },
+      aiIncludeOption({
+        name: 'include_user_instructions',
+        checked: settings.includeUserInstructions,
+        linkLabel: 'Job User Instructions',
+        action: jobSettingsAction(command),
+        suffix: settings.userInstructions ? null : '(empty)',
+      }),
       {
         type: 'element',
         tag: 'textArea',
@@ -126,6 +291,27 @@ function buildListAiCommandForm(command: string): WebNode {
           storyTargetId: 'job-ai-prompt-text',
         },
       },
+      aiIncludeOption({
+        name: 'runtime_context',
+        checked: settings.runtimeContext,
+        linkLabel: 'Runtime Context',
+        action: aiConfigurationAction(),
+        suffix: null,
+      }),
+      aiIncludeOption({
+        name: 'workspace_instructions',
+        checked: settings.workspaceInstructions,
+        linkLabel: 'Workspace Instructions',
+        action: aiConfigurationAction(),
+        suffix: null,
+      }),
+      aiIncludeOption({
+        name: 'agents_instructions',
+        checked: settings.agentsInstructions,
+        linkLabel: 'AGENTS.md Instructions',
+        action: aiConfigurationAction(),
+        suffix: null,
+      }),
       {
         type: 'element',
         tag: 'row',
@@ -331,6 +517,9 @@ export type RenderJobListWithFocusProps = {
   prefix: string;
   jobs: Job[];
   focusedJobId: number | null;
+  aiSettings: JobAiSettings | null;
+  agentDefaults: PluginAgentDefaults | null;
+  effectiveModel: string | null;
 };
 
 export function renderJobListWithFocus(
@@ -356,10 +545,10 @@ export function renderJobListWithFocus(
         },
       ],
     },
+    stylesheets: [jobListStylesheet],
     tree: stack([
-      buildListAiCommandForm(params.command),
       ...(params.jobs.length === 0
-        ? [textBlock(`No jobs. Use the above form to add one`, 'muted')]
+        ? [textBlock('No jobs. Use the form below to add one.', 'muted')]
         : [
             {
               type: 'element' as const,
@@ -377,6 +566,12 @@ export function renderJobListWithFocus(
               ),
             },
           ]),
+      buildListAiCommandForm({
+        command: params.command,
+        aiSettings: params.aiSettings,
+        agentDefaults: params.agentDefaults,
+        effectiveModel: params.effectiveModel,
+      }),
     ]),
   };
 }
@@ -390,5 +585,11 @@ export type RenderJobListComponentProps = {
 export function renderJobListComponent(
   params: RenderJobListComponentProps,
 ): WebNodeRoot {
-  return renderJobListWithFocus({ ...params, focusedJobId: null });
+  return renderJobListWithFocus({
+    ...params,
+    focusedJobId: null,
+    aiSettings: null,
+    agentDefaults: null,
+    effectiveModel: null,
+  });
 }

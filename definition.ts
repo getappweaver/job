@@ -13,6 +13,7 @@ import { listDefinition } from './commands/list/definition';
 import { logsDefinition } from './commands/logs/definition';
 import { reviseDefinition } from './commands/revise/definition';
 import { runDefinition } from './commands/run/definition';
+import { settingsDefinition } from './commands/settings/definition';
 import { showDefinition } from './commands/show/definition';
 import { updateDefinition } from './commands/update/definition';
 
@@ -27,10 +28,11 @@ export const commandDefinition = (
   subcommands: [
     createHelpSubcommandDefinition(prefix, alias, {
       topicArgSummary:
-        'Optional subcommand: ai, drafts, list, show, confirm, run, …',
-      exampleTopics: ['ai', 'list', 'drafts'],
+        'Optional subcommand: ai, settings, drafts, list, show, confirm, run, …',
+      exampleTopics: ['ai', 'settings', 'list', 'drafts'],
     }),
     aiDefinition(prefix, alias),
+    settingsDefinition(prefix, alias),
     draftsDefinition(prefix, alias),
     confirmDefinition(prefix, alias),
     reviseDefinition(prefix, alias),
