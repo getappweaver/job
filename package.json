@@ -1,6 +1,6 @@
 {
   "name": "appweaver-job-plugin",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "appweaver": {
     "title": "Job scheduler",
     "icon": "./commands/list/renderers/clock.svg",

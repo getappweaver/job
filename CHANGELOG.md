@@ -4,9 +4,13 @@ All notable changes for each version are listed under the corresponding `v*.*.*`
 Tags and this file are updated by the post-commit hook when you commit with `--patch`, `--minor`, or `--major` (see CONTRIBUTING.md).
 You can also run `bun run release:changelog` to rewrite this file from tags.
 
+## [v5.0.1] - 2026-12-19
+
+- fix: narrow backend type to opencode (541c4f1)
+
 ## [v5.0.0] - 2026-12-11
 
-- feat: add settings command for Job AI configuration management (32a22f5)
+- feat: add settings command for Job AI configuration management (04148be)
 
 ## [v4.9.1] - 2026-11-14
 
